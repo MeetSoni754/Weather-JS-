@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Live Weather App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .weatherCard {
+      background: white;
+      width: 350px;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .weatherCard h1 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .fetchBtn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+
+    .fetchBtn:hover {
+      opacity: 0.9;
+    }
+
+    .weatherOutput {
+      background: #f4f6fb;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 15px;
+      color: #444;
+      min-height: 120px;
+      white-space: pre-line;
+    }
+
+    .label {
+      font-weight: 600;
+      color: #555;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="weatherCard">
+    <h1>🌤 Live Weather</h1>
+
+    <button id="fetchWeatherBtn" class="fetchBtn">Get Weather</button>
+
+    <div id="weatherResult" class="weatherOutput">
+      Click the button to load the temperature.
+    </div>
+  </div>
+
+  <script>
+    /* BUTTON EVENT */
+    document.getElementById("fetchWeatherBtn").addEventListener("click", fetchWeatherData);
+
+    function fetchWeatherData() {
+      const WEATHER_API_URL =
+        "https://api.open-meteo.com/v1/forecast?latitude=21.6948&longitude=72.9805&daily=sunrise,sunset&hourly=temperature_2m,rain&current=temperature_2m,is_day,rain,wind_speed_10m&timezone=auto";
+
+      fetch(WEATHER_API_URL)
+        .then(apiResponse => apiResponse.json())
+        .then(weatherData => {
+
+          const liveWeather = weatherData.current;
+
+          const currentTime = liveWeather.time;
+          const currentTemp = liveWeather.temperature_2m;
+          const rainLevel = liveWeather.rain;
+          const windSpeed = liveWeather.wind_speed_10m;
+
+          document.getElementById("weatherResult").textContent =
+            `📍 Location: Gujarat
+🕒 Time: ${currentTime}
+🌡 Temperature: ${currentTemp}°C
+🌧 Rain: ${rainLevel} mm
+💨 Wind Speed: ${windSpeed} m/s`;
+        })
+        .catch(error => {
+          document.getElementById("weatherResult").textContent = "❌ Error loading weather data.";
+          console.error(error);
+        });
+    }
+  </script>
+
+</body>
+
+</html>
