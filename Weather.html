@@ -2,118 +2,102 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <title>Live Weather App</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Map App</title>
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: "Poppins", sans-serif;
-    }
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
 
-    body {
-      min-height: 100vh;
-      background: linear-gradient(135deg, #74ebd5, #9face6);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
 
-    .weatherCard {
-      background: white;
-      width: 350px;
-      padding: 25px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      text-align: center;
-    }
+        #map {
+            height: 70vh;
+            width: 100%;
+            border: 2px solid #333;
+        }
 
-    .weatherCard h1 {
-      margin-bottom: 15px;
-      color: #333;
-    }
+        #weather {
+            padding: 15px;
+            background: white;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
 
-    .fetchBtn {
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      border: none;
-      color: white;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 18px;
-    }
-
-    .fetchBtn:hover {
-      opacity: 0.9;
-    }
-
-    .weatherOutput {
-      background: #f4f6fb;
-      padding: 14px;
-      border-radius: 10px;
-      text-align: left;
-      font-size: 15px;
-      color: #444;
-      min-height: 120px;
-      white-space: pre-line;
-    }
-
-    .label {
-      font-weight: 600;
-      color: #555;
-    }
-  </style>
+        .title {
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+    </style>
 </head>
 
 <body>
 
-  <div class="weatherCard">
-    <h1>🌤 Live Weather</h1>
-
-    <button id="fetchWeatherBtn" class="fetchBtn">Get Weather</button>
-
-    <div id="weatherResult" class="weatherOutput">
-      Click the button to load the temperature.
+    <div id="weather">
+        <div class="title">Click on map to get weather 🌤️</div>
+        <p><b>Latitude:</b> <span id="lat"></span></p>
+        <p><b>Longitude:</b> <span id="lon"></span></p>
+        <p><b>Temperature:</b> <span id="temp"></span></p>
+        <p><b>Humidity:</b> <span id="humidity"></span></p>
+        <p><b>Wind Speed:</b> <span id="wind"></span></p>
     </div>
-  </div>
 
-  <script>
-    /* BUTTON EVENT */
-    document.getElementById("fetchWeatherBtn").addEventListener("click", fetchWeatherData);
+    <div id="map"></div>
 
-    function fetchWeatherData() {
-      const WEATHER_API_URL =
-        "https://api.open-meteo.com/v1/forecast?latitude=21.6948&longitude=72.9805&daily=sunrise,sunset&hourly=temperature_2m,rain&current=temperature_2m,is_day,rain,wind_speed_10m&timezone=auto";
+    
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js">
+    </script>
 
-      fetch(WEATHER_API_URL)
-        .then(apiResponse => apiResponse.json())
-        .then(weatherData => {
+    <script>
 
-          const liveWeather = weatherData.current;
+        
+        var map = L.map('map').setView([28.6139, 77.2090], 5);
 
-          const currentTime = liveWeather.time;
-          const currentTemp = liveWeather.temperature_2m;
-          const rainLevel = liveWeather.rain;
-          const windSpeed = liveWeather.wind_speed_10m;
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
 
-          document.getElementById("weatherResult").textContent =
-            `📍 Location: Gujarat
-🕒 Time: ${currentTime}
-🌡 Temperature: ${currentTemp}°C
-🌧 Rain: ${rainLevel} mm
-💨 Wind Speed: ${windSpeed} m/s`;
-        })
-        .catch(error => {
-          document.getElementById("weatherResult").textContent = "❌ Error loading weather data.";
-          console.error(error);
+
+        
+        async function getWeather(lat, lon) {
+
+            
+
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m`;
+
+            let data = await fetch(url)
+            let res = await data.json()
+            console.log(res)
+
+             let {temperature, windspeed, is_day, time }=res.current_weather
+
+            document.getElementById("temp").innerText=temperature
+            document.getElementById("wind").innerText=windspeed
+
+        }
+
+        
+        
+        map.on("click", function (e) {
+
+            let lat = e.latlng.lat.toFixed(4);
+            let lon = e.latlng.lng.toFixed(4);
+
+            document.getElementById("lat").innerText = lat;
+            document.getElementById("lon").innerText = lon;
+            console.log(lat, lon)
+            getWeather(lat, lon);
         });
-    }
-  </script>
+
+    </script>
 
 </body>
 
